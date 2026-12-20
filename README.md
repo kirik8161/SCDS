@@ -1,2 +1,52 @@
 # SCDS
-SCDS (Site Code Defense System) — lightweight client-side JS library by kirik8161 to protect answers and keys in web quests and quizzes. Base release includes Base64/XOR encoding (scds64) and salted SHA-256 hashing (scds256).
+# SCDS — Site Code Defense System
+
+**SCDS (Site Code Defense System)** — лёгкая клиентская библиотека на JavaScript для защиты ответов, ключей и логики в браузерных викторинах, веб-квестах и мини-играх от подглядывания через исходный код страницы.
+
+* **Автор:** kirik8161
+* **Версия:** 1.0
+* **Статус:** Активная разработка
+
+---
+
+## Уровни защиты
+
+* **`scds64`** — лёгкое обратимое кодирование ответов и ключей (комбинация XOR-сдвига и Base64), скрывающее значения от прямого чтения в коде.
+* **`scds256`** — усиленная необратимая криптографическая защита на базе хеширования **SHA-256 с солью** через встроенный браузерный `Web Crypto API`.
+
+---
+
+## Быстрый старт
+
+### 1. Подключение
+Скачайте файл `scds.js` из этого репозитория и подключите его в `<head>` вашей HTML-страницы:
+
+```html
+<script src="scds.js"></script>
+```
+
+### 2. Инициализация и проверка ответов
+
+```html
+<script>
+    // Активация уровня защиты (scds64 или scds256)
+    SCDS.init('scds256');
+
+    // Пример проверки через scds64
+    const encodedAnswer = SCDS.encode64('секрет');
+    console.log(SCDS.verify64('секрет', encodedAnswer)); // true
+
+    // Пример проверки через scds256 (SHA-256)
+    async function checkCode(userInput, savedHash) {
+        const isCorrect = await SCDS.verify256(userInput, savedHash);
+        if (isCorrect) {
+            alert('Доступ разрешён!');
+        }
+    }
+</script>
+```
+
+---
+
+## Лицензия
+Проект разработан **kirik8161** в 2026 году. Свободное использование с указанием авторства.
