@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SCDS Demo — kirik8161</title>
+    <script src="scds.js"></script>
+    <style>
+        body { background: #0d1117; color: #e6edf3; font-family: sans-serif; padding: 30px; max-width: 600px; margin: auto; }
+        .card { background: #161b22; border: 1px solid #30363d; border-radius: 8px; padding: 20px; margin-bottom: 20px; }
+        input { padding: 8px 12px; border-radius: 6px; border: 1px solid #30363d; background: #0d1117; color: #fff; width: 65%; }
+        button { padding: 8px 14px; border-radius: 6px; border: none; background: #238636; color: #fff; cursor: pointer; font-weight: bold; }
+        button:hover { background: #2ea043; }
+        .result { margin-top: 10px; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <h1>SCDS — Site Code Defense System</h1>
+    <p>Демонстрация базовых уровней защиты <b>scds64</b> и <b>scds256</b> от <b>kirik8161</b>.</p>
+
+    <div class="card">
+        <h3>1. Уровень scds64 (Base64 + XOR)</h3>
+        <p style="font-size: 14px; color: #8b949e;">Подсказка для теста: слово <b>код</b></p>
+        <input type="text" id="input64" placeholder="Введите ответ...">
+        <button onclick="check64()">Проверить</button>
+        <div id="res64" class="result"></div>
+    </div>
+
+    <div class="card">
+        <h3>2. Уровень scds256 (SHA-256 с солью)</h3>
+        <p style="font-size: 14px; color: #8b949e;">Подсказка для теста: число <b>2026</b></p>
+        <input type="text" id="input256" placeholder="Введите секретный код...">
+        <button onclick="check256()">Проверить</button>
+        <div id="res256" class="result"></div>
+    </div>
+
+    <script>
+        SCDS.init('scds256');
+
+        // Зашифрованное слово "код" (в реальном квесте сюда вставляется готовая строка)
+        const secret64 = SCDS.encode64('код');
+
+        function check64() {
+            const val = document.getElementById('input64').value.trim().toLowerCase();
+            const ok = SCDS.verify64(val, secret64);
+            const res = document.getElementById('res64');
+            res.textContent = ok ? '✅ Верно! Доступ открыт (scds64)' : '❌ Неверный ответ';
+            res.style.color = ok ? '#3fb950' : '#f85149';
+        }
+
+        // SHA-256 хеш для числа "2026"
+        let secretHash256 = '';
+        SCDS.hash256('2026').then(h => secretHash256 = h);
+
+        async function check256() {
+            const val = document.getElementById('input256').value.trim();
+            const ok = await SCDS.verify256(val, secretHash256);
+            const res = document.getElementById('res256');
+            res.textContent = ok ? '✅ Верно! Хеш совпал (scds256)' : '❌ Неверный код';
+            res.style.color = ok ? '#3fb950' : '#f85149';
+        }
+    </script>
+</body>
+</html>
